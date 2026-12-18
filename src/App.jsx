@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, ChevronDown, Menu, X, Monitor, Cloud, Database, ShieldCheck, Headset, Network, BriefcaseBusiness, GraduationCap, ExternalLink, BookOpen, MapPin } from "lucide-react";
-import { FaGithub } from "react-icons/fa6";
+import { ArrowRight, ChevronDown, Menu, X, Monitor, Cloud, Database, ShieldCheck, Headset, Network, BriefcaseBusiness, GraduationCap, ExternalLink, BookOpen, MapPin, Download, Mail, FileText } from "lucide-react";
+import { FaGithub, FaLinkedin } from "react-icons/fa6";
 
 const skills = [
   { icon: BriefcaseBusiness, name: "Business Applications", items: ["Dynamics 365 CRM", "Finance & Operations (F&O)", "Workflows", "Configuration"] },
@@ -36,10 +36,35 @@ const education = [
   ["Diploma in Electronics Engineering", "Acme Engineering College, Kathmandu, Nepal", "2012 – 2016"]
 ];
 const learning = ["Microsoft 365 administration", "Microsoft Azure fundamentals", "Microsoft Entra identity and access", "Dynamics 365 fundamentals"];
-const links = [["About", "#about"], ["Skills", "#skills"], ["Experience", "#experience"], ["Education", "#education"]];
+const links = [["About", "#about"], ["Skills", "#skills"], ["Experience", "#experience"], ["Education", "#education"], ["CV", "#cv"]];
 const chips = ["Dynamics 365 CRM", "Finance & Operations", "Microsoft 365", "Entra ID", "Azure", "SQL Server", "Intune", "PowerShell", "Halo PSA", "Jira"];
 const primary = "inline-flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground px-6 py-3 font-semibold shadow-lg shadow-primary/25 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary";
 const secondary = "inline-flex items-center justify-center gap-2 rounded-full glass px-6 py-3 font-medium hover:text-primary focus-visible:ring-2 focus-visible:ring-primary";
+
+const email = "me.ishworkhatiwada@gmail.com";
+const linkedIn = "https://www.linkedin.com/in/ishwor-khatiwada/";
+const github = "https://github.com/ishwor12";
+function downloadCV() {
+  const clean = (s) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[–—]/g, "-").replace(/·/g, "|").replace(/[^\x20-\x7E]/g, "").replace(/[\\()]/g, "\\function App() {");
+  const pages = []; let lines = []; let y = 795;
+  const put = (s, size=10, bold=false) => { if (y < 50) { pages.push(lines.join("\n")); lines=[]; y=795; } lines.push("BT /"+(bold?"F2":"F1")+" "+size+" Tf 0.12 0.18 0.25 rg 48 "+y+" Td ("+clean(s)+") Tj ET"); y -= size+5; };
+  const wrap = (s, prefix="") => { let line=prefix; for (const w of s.split(" ")) { if ((line+" "+w).length>94) { put(line); line="  "+w; } else line += (line?" ":"")+w; } if(line) put(line); };
+  const heading = (s) => { y-=9; put(s,12,true); };
+  put("Ishwor Khatiwada",24,true); put("L2 Support Associate | Dynamics 365 | Microsoft 365 & Azure",13,true); put("Hamilton, New Zealand | "+email,10); put("Full NZ work rights | Full NZ driver licence | Open to relocation",10);
+  heading("PROFESSIONAL SUMMARY"); wrap("L2 Support Associate with 3 years of experience across service desk and field technician roles. Experienced in Dynamics 365 CRM and Finance & Operations, SQL Server investigations, Microsoft 365 tenant administration, identity and cloud support.");
+  heading("TECHNICAL SKILLS"); skills.forEach(s=>wrap(s.name+": "+s.items.join(", ")));
+  heading("PROFESSIONAL EXPERIENCE"); experience.forEach(j=>{ y-=6; put(j.role+" | "+j.company,11,true); wrap(j.period+" | "+j.location); j.details.forEach(d=>wrap(d,"-")); });
+  heading("EDUCATION"); education.forEach(e=>{ put(e[0],11,true); wrap(e[1]+" | "+e[2]); });
+  heading("PROFESSIONAL DEVELOPMENT | MICROSOFT LEARN"); learning.forEach(s=>wrap(s,"-")); y-=8; put("Professional references available on request."); pages.push(lines.join("\n"));
+  const objects=["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids ["+pages.map((_,i)=>(5+i*2)+" 0 R").join(" ")+"] /Count "+pages.length+" >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"];
+  pages.forEach((p,i)=>{objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(6+i*2)+" 0 R >>", "<< /Length "+p.length+" >>\nstream\n"+p+"\nendstream");});
+  let pdf="%PDF-1.4\n"; const offsets=[0]; objects.forEach((o,i)=>{ offsets.push(pdf.length); pdf+=(i+1)+" 0 obj\n"+o+"\nendobj\n"; }); const xref=pdf.length; pdf+="xref\n0 "+offsets.length+"\n0000000000 65535 f \n"+offsets.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+offsets.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n";
+  const url=URL.createObjectURL(new Blob([pdf],{type:"application/pdf"})); const a=document.createElement("a"); a.href=url; a.download="Ishwor_Khatiwada_CV.pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function ContactLinks() {
+  const [showEmail,setShowEmail]=useState(false);
+  return <div className="space-y-3"><div className="flex flex-wrap gap-3" aria-label="Professional profiles and contact"><a className={secondary} href={linkedIn} target="_blank" rel="noopener noreferrer"><FaLinkedin aria-hidden="true"/> LinkedIn</a><a className={secondary} href={github} target="_blank" rel="noopener noreferrer"><FaGithub aria-hidden="true"/> GitHub</a><button type="button" className={secondary} aria-expanded={showEmail} onClick={()=>setShowEmail(!showEmail)}><Mail className="w-5 h-5"/> Email me</button></div>{showEmail && <div className="glass rounded-xl p-4 break-all"><p className="text-sm text-muted-foreground mb-1">Email address</p><a className="text-primary underline" href={"mailto:"+email}>{email}</a></div>}</div>;
+}
 
 function App() {
   const [menu, setMenu] = useState(false);
@@ -57,7 +82,7 @@ function App() {
         <nav className="container mx-auto px-6 flex items-center justify-between" aria-label="Main navigation">
           <a href="#home" className="text-xl font-bold tracking-tight">ISK<span className="text-primary">.</span></a>
           <div className="hidden md:flex glass rounded-full px-2 py-1 gap-1">{links.map(([name,href]) => <a key={href} href={href} className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground rounded-full hover:bg-surface">{name}</a>)}</div>
-          <a className={primary + " hidden md:inline-flex text-sm px-4 py-2"} href="#experience">View Experience</a>
+          <a className={primary + " hidden md:inline-flex text-sm px-4 py-2"} href="#cv">Download CV</a>
           <button aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} className="md:hidden p-2" onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</button>
         </nav>
         {menu && <div className="md:hidden container mx-auto px-6 py-5 flex flex-col gap-4">{links.map(([name,href]) => <a key={href} href={href} onClick={() => setMenu(false)}>{name}</a>)}</div>}
@@ -73,8 +98,8 @@ function App() {
                 <h2 className="text-2xl md:text-3xl font-semibold">L2 Support Associate</h2>
                 <p className="text-lg text-muted-foreground max-w-xl">Supporting Dynamics 365, Microsoft 365 and Azure — helping businesses resolve application issues and keep their IT systems running reliably.</p>
                 <div className="flex gap-2 items-center text-muted-foreground"><MapPin className="w-4 h-4 text-primary"/>Hamilton, New Zealand</div>
-                <div className="flex flex-wrap gap-4"><a className={primary} href="#experience">View experience <ArrowRight className="w-5 h-5"/></a><a className={secondary} href="#skills">Technical skills</a></div>
-                <p className="text-sm text-muted-foreground">Full NZ work rights · Full NZ driver licence · Open to relocation</p>
+                <div className="flex flex-wrap gap-4"><button type="button" className={primary} onClick={downloadCV}><Download className="w-5 h-5"/> Download CV (PDF)</button><a className={secondary} href="#experience">View experience <ArrowRight className="w-5 h-5"/></a></div>
+                <ContactLinks/><p className="text-sm text-muted-foreground">Full NZ work rights · Full NZ driver licence · Open to relocation</p>
               </div>
               <div className="relative max-w-md mx-auto w-full animate-fade-in animation-delay-300">
                 <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/30 via-transparent to-primary/10 blur-2xl animate-pulse"/>
@@ -88,6 +113,7 @@ function App() {
           </div>
           <a href="#about" aria-label="Scroll to about" className="absolute bottom-6 left-1/2 -translate-x-1/2 text-muted-foreground"><ChevronDown className="animate-bounce"/></a>
         </section>
+        <section id="cv" className="py-12 scroll-mt-20"><div className="container mx-auto px-6"><div className="glass rounded-3xl p-6 md:p-10 flex flex-wrap gap-6 items-center justify-between"><div className="flex items-start gap-4"><FileText className="w-10 h-10 text-primary shrink-0"/><div><h2 className="text-2xl md:text-3xl font-bold">Download my CV</h2><p className="text-muted-foreground mt-2">A recruiter-ready PDF covering my experience, technical skills and education.</p></div></div><button type="button" className={primary} onClick={downloadCV}><Download className="w-5 h-5"/> Download CV (PDF)</button></div></div></section>
         <section id="about" className="py-24 scroll-mt-16">
           <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-12 items-start">
             <div className="space-y-5"><p className="text-primary text-sm font-medium uppercase tracking-wider">About me</p><h2 className="text-4xl md:text-5xl font-bold">Reliable support for <span className="font-serif italic font-normal">business-critical systems.</span></h2>
