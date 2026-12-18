@@ -45,7 +45,7 @@ const email = "me.ishworkhatiwada@gmail.com";
 const linkedIn = "https://www.linkedin.com/in/ishwor-khatiwada/";
 const github = "https://github.com/ishwor12";
 function downloadCV() {
-  const clean = (s) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[–—]/g, "-").replace(/·/g, "|").replace(/[^\x20-\x7E]/g, "").replace(/[\\()]/g, "\\function App() {");
+  const clean = (s) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[–—]/g, "-").replace(/·/g, "|").replace(/[^\x20-\x7E]/g, "").replace(/[\\()]/g, "\\$&");
   const pages = []; let lines = []; let y = 795;
   const put = (s, size=10, bold=false) => { if (y < 50) { pages.push(lines.join("\n")); lines=[]; y=795; } lines.push("BT /"+(bold?"F2":"F1")+" "+size+" Tf 0.12 0.18 0.25 rg 48 "+y+" Td ("+clean(s)+") Tj ET"); y -= size+5; };
   const wrap = (s, prefix="") => { let line=prefix; for (const w of s.split(" ")) { if ((line+" "+w).length>94) { put(line); line="  "+w; } else line += (line?" ":"")+w; } if(line) put(line); };
